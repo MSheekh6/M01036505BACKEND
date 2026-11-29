@@ -6,8 +6,12 @@ Express.js backend for the CST3144 coursework.
 
 ```powershell
 npm install
+Copy-Item .env.example .env
 npm run dev
 ```
 
-The server listens on port `3000` by default. Check that it is running at
-`http://localhost:3000/health`.
+Set `PORT` in `.env` to override the default port (`3000`). On Render, configure
+`PORT` as a service environment variable instead of committing a `.env` file.
+
+Check that the server is running at `http://localhost:3000/health` when using
+the default port.
