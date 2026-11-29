@@ -15,3 +15,8 @@ Set `PORT` in `.env` to override the default port (`3000`). On Render, configure
 
 Check that the server is running at `http://localhost:3000/health` when using
 the default port.
+
+## Request logging
+
+The logger middleware writes each request's UTC timestamp, HTTP method, and URL
+to the server console.
