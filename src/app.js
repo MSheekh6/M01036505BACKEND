@@ -127,4 +127,21 @@ app.post('/orders', async (request, response) => {
   }
 });
 
+app.use((request, response) => {
+  response.status(404).json({ error: 'Route not found.' });
+});
+
+app.use((error, request, response, next) => {
+  if (response.headersSent) {
+    return next(error);
+  }
+
+  if (error.type === 'entity.parse.failed') {
+    return response.status(400).json({ error: 'Request body must contain valid JSON.' });
+  }
+
+  console.error('Unhandled API error:', error);
+  return response.status(500).json({ error: 'Internal server error.' });
+});
+
 module.exports = app;

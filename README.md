@@ -70,3 +70,7 @@ HTTP `400`, and an unknown lesson ID returns HTTP `404`.
 
 The logger middleware writes each request's UTC timestamp, HTTP method, and URL
 to the server console.
+
+API validation errors return HTTP `400`, requests for missing lessons return
+HTTP `404`, and unknown routes return a JSON `404` response. Unexpected server
+errors are logged and return a generic JSON `500` response.
