@@ -1,11 +1,16 @@
 const express = require('express');
 const { ObjectId } = require('mongodb');
+const path = require('node:path');
 const requestLogger = require('./middleware/logger');
 
 const app = express();
 
 app.use(requestLogger);
 app.use(express.json());
+app.use('/images', express.static(path.join(__dirname, '../public/images')));
+app.use('/images', (request, response) => {
+  response.status(404).json({ error: 'Lesson image not found.' });
+});
 
 app.get('/health', (request, response) => {
   response.json({ status: 'ok' });

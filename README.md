@@ -66,6 +66,15 @@ The route also accepts other lesson fields such as `topic`, `location`, and
 `price`. A successful request returns the updated lesson; invalid input returns
 HTTP `400`, and an unknown lesson ID returns HTTP `404`.
 
+## Lesson images
+
+Image files in `public/images` are served from `/images`. For example,
+`public/images/maths.png` is available at `/images/maths.png`. Current files
+are `art.png`, `computer science.png`, `drama.png`, `english.png`, `french.png`,
+`maths.png`, `music.png`, `robotics.png`, and `science.png`. The coding lesson
+uses `computer science.png`; there is not a chess image yet, so
+`/images/chess.png` returns a JSON `404` error.
+
 ## Request logging
 
 The logger middleware writes each request's UTC timestamp, HTTP method, and URL
