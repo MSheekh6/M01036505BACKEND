@@ -13,9 +13,11 @@ npm run dev
 Set `PORT` in `.env` to override the default port (`3000`). On Render, configure
 `PORT` as a service environment variable instead of committing a `.env` file.
 
-Set `MONGODB_URI` to your MongoDB Atlas connection string and
-`MONGODB_DATABASE` to the database name. Keep the URI private and do not commit
-`.env`. In Render, add both values as service environment variables.
+Set `MONGODB_URI` to your MongoDB Atlas connection string. The database name
+defaults to `after_school`; set `MONGODB_DATABASE` only if you want to use a
+different database. Keep the URI private and do not commit `.env`. In Render,
+add `MONGODB_URI` as a service environment variable; you can also set
+`MONGODB_DATABASE` there to override the default.
 
 The server connects to MongoDB before it starts listening. Check that it is
 running at `http://localhost:3000/health` when using the default port.
