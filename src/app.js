@@ -17,6 +17,8 @@ app.get('/health', (request, response) => {
 });
 
 app.get('/lessons', async (request, response) => {
+  response.set('Access-Control-Allow-Origin', '*');
+
   try {
     const lessons = await request.app.locals.database
       .collection('lesson')
