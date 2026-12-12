@@ -27,6 +27,26 @@ collection. Each lesson starts with five spaces. The seed command only inserts
 the starter set when the collection is empty; if it already contains a lesson,
 the command leaves the collection unchanged.
 
+## Create an order
+
+`POST /orders` saves a new order to the MongoDB `order` collection. Send a
+JSON body with a letters-and-spaces name, a digits-only phone number, and one
+or more lesson IDs with the quantity of spaces requested:
+
+```json
+{
+  "name": "Alex Student",
+  "phone": "07123456789",
+  "lessonIDs": [
+    { "lessonId": "0123456789abcdef01234567", "spaces": 1 }
+  ]
+}
+```
+
+Each `lessonId` must be a MongoDB ObjectId represented as a 24-character
+hexadecimal string. A successful request returns HTTP `201` and the new order
+ID.
+
 ## Request logging
 
 The logger middleware writes each request's UTC timestamp, HTTP method, and URL
