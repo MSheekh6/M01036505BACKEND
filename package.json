@@ -4,12 +4,17 @@
   "private": true,
   "description": "Express API for the CST3144 after-school activities coursework",
   "main": "src/server.js",
+  "engines": {
+    "node": ">=20.19.0"
+  },
   "scripts": {
     "start": "node src/server.js",
-    "dev": "node --watch src/server.js"
+    "dev": "node --watch src/server.js",
+    "seed": "node src/seed.js"
   },
   "dependencies": {
     "dotenv": "^18.0.10",
-    "express": "^5.1.0"
+    "express": "^5.1.0",
+    "mongodb": "^7.9.1"
   }
 }
