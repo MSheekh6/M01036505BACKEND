@@ -1,0 +1,117 @@
+{
+  "info": {
+    "_postman_id": "b46d7819-e5e1-4daf-a4a6-12cb09223077",
+    "name": "CST3144 After-School API",
+    "description": "Core coursework requests for lessons, orders, and lesson updates.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "GET all lessons",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/lessons"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns lessons and saves the first lesson ID', function () {",
+              "    pm.response.to.have.status(200);",
+              "    var lessons = pm.response.json();",
+              "    pm.expect(lessons).to.be.an('array').that.is.not.empty;",
+              "    pm.expect(lessons[0]._id).to.exist;",
+              "    pm.collectionVariables.set('lessonId', lessons[0]._id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST create order",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"name\": \"Alex Student\",\r\n  \"phone\": \"07123456789\",\r\n  \"lessonIDs\": [\r\n    { \"lessonId\": \"{{lessonId}}\", \"spaces\": 1 }\r\n  ]\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/orders"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Creates an order', function () {",
+              "    pm.response.to.have.status(201);",
+              "    pm.expect(pm.response.json().orderId).to.exist;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PUT update lesson spaces",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"space\": 4\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/lessons/{{lessonId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Updates the lesson spaces', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.json().lesson.space).to.eql(4);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "lessonId",
+      "value": "run-GET-all-lessons-first"
+    }
+  ]
+}

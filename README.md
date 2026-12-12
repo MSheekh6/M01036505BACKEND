@@ -75,6 +75,15 @@ are `art.png`, `computer science.png`, `drama.png`, `english.png`, `french.png`,
 uses `computer science.png`; there is not a chess image yet, so
 `/images/chess.png` returns a JSON `404` error.
 
+## Postman requests
+
+Import `postman/CST3144-After-School-API.postman_collection.json` into Postman.
+Run `GET all lessons` first; it saves the first lesson's ID to the collection
+variable used by the order and update requests. The collection's `baseUrl`
+defaults to `http://localhost:3000`; change it to your deployed API URL when
+needed. The POST request creates an order, and the PUT request sets that lesson's
+spaces to `4`.
+
 ## Request logging
 
 The logger middleware writes each request's UTC timestamp, HTTP method, and URL
