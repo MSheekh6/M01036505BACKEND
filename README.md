@@ -47,6 +47,25 @@ Each `lessonId` must be a MongoDB ObjectId represented as a 24-character
 hexadecimal string. A successful request returns HTTP `201` and the new order
 ID.
 
+## Update a lesson
+
+`PUT /lessons/:id` updates the supplied lesson fields for the lesson with the
+given MongoDB ObjectId. For example, to set its available spaces to a specific
+number:
+
+```http
+PUT /lessons/0123456789abcdef01234567
+Content-Type: application/json
+```
+
+```json
+{ "space": 4 }
+```
+
+The route also accepts other lesson fields such as `topic`, `location`, and
+`price`. A successful request returns the updated lesson; invalid input returns
+HTTP `400`, and an unknown lesson ID returns HTTP `404`.
+
 ## Request logging
 
 The logger middleware writes each request's UTC timestamp, HTTP method, and URL

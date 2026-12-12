@@ -25,6 +25,60 @@ app.get('/lessons', async (request, response) => {
   }
 });
 
+app.put('/lessons/:id', async (request, response) => {
+  const { id } = request.params;
+  const updates = request.body;
+
+  if (!/^[a-f\d]{24}$/i.test(id)) {
+    return response.status(400).json({ error: 'Lesson ID must be a 24-character hexadecimal ObjectId.' });
+  }
+
+  if (!updates || typeof updates !== 'object' || Array.isArray(updates)) {
+    return response.status(400).json({ error: 'Request body must be an object of lesson fields to update.' });
+  }
+
+  const updateEntries = Object.entries(updates);
+  if (updateEntries.length === 0
+    || updateEntries.some(([key]) => !/^[A-Za-z][A-Za-z0-9_]*$/.test(key))) {
+    return response.status(400).json({ error: 'Provide fields to update using valid field names.' });
+  }
+
+  if (Object.hasOwn(updates, 'space')
+    && (!Number.isSafeInteger(updates.space) || updates.space < 0)) {
+    return response.status(400).json({ error: 'space must be a non-negative integer.' });
+  }
+
+  if (Object.hasOwn(updates, 'price')
+    && (typeof updates.price !== 'number' || !Number.isFinite(updates.price) || updates.price < 0)) {
+    return response.status(400).json({ error: 'price must be a non-negative number.' });
+  }
+
+  if (['topic', 'location'].some((field) => Object.hasOwn(updates, field)
+    && (typeof updates[field] !== 'string' || updates[field].trim() === ''))) {
+    return response.status(400).json({ error: 'topic and location must be non-empty strings.' });
+  }
+
+  try {
+    const database = request.app.locals.database;
+    const result = await database
+      .collection('lesson')
+      .updateOne({ _id: new ObjectId(id) }, { $set: updates });
+
+    if (result.matchedCount === 0) {
+      return response.status(404).json({ error: 'Lesson not found.' });
+    }
+
+    const lesson = await database
+      .collection('lesson')
+      .findOne({ _id: new ObjectId(id) });
+
+    return response.json({ message: 'Lesson updated.', lesson });
+  } catch (error) {
+    console.error('Failed to update lesson:', error);
+    return response.status(500).json({ error: 'Failed to update lesson.' });
+  }
+});
+
 app.post('/orders', async (request, response) => {
   const { name, phone, lessonIDs } = request.body || {};
   const validLessons = Array.isArray(lessonIDs)
