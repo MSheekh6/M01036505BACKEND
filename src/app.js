@@ -6,6 +6,17 @@ const requestLogger = require('./middleware/logger');
 const app = express();
 
 app.use(requestLogger);
+app.use((request, response, next) => {
+  response.set('Access-Control-Allow-Origin', '*');
+  response.set('Access-Control-Allow-Methods', 'GET, POST, PUT, OPTIONS');
+  response.set('Access-Control-Allow-Headers', 'Content-Type');
+
+  if (request.method === 'OPTIONS') {
+    return response.sendStatus(204);
+  }
+
+  return next();
+});
 app.use(express.json());
 app.use('/images', express.static(path.join(__dirname, '../public/images')));
 app.use('/images', (request, response) => {
@@ -17,8 +28,6 @@ app.get('/health', (request, response) => {
 });
 
 app.get('/lessons', async (request, response) => {
-  response.set('Access-Control-Allow-Origin', '*');
-
   try {
     const lessons = await request.app.locals.database
       .collection('lesson')
