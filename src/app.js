@@ -59,6 +59,7 @@ app.get('/lessons', async (request, response) => {
   const filters = [];
 
   if (search) {
+    // Keep matching in MongoDB so the frontend receives only server-filtered lessons.
     const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     filters.push({
       $or: [
@@ -136,6 +137,7 @@ app.get('/enrolment/:lessonid', async (request, response) => {
     const totals = await database
       .collection('order')
       .aggregate([
+        // Unwind each order's lesson entries to sum only spaces for this lesson.
         { $unwind: '$lessonIDs' },
         { $match: { 'lessonIDs.lessonId': lessonObjectId } },
         { $group: { _id: null, enrolment: { $sum: '$lessonIDs.spaces' } } }
