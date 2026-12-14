@@ -150,6 +150,31 @@
       ]
     },
     {
+      "name": "GET lesson enrolment",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Returns the total purchased spaces for the lesson saved by GET all lessons.",
+        "url": "{{baseUrl}}/enrolment/{{lessonId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns the lesson enrolment total', function () {",
+              "    pm.response.to.have.status(200);",
+              "    var result = pm.response.json();",
+              "    pm.expect(result.enrolment).to.be.a('number');",
+              "    pm.expect(result.enrolment).to.be.at.least(0);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "PUT update lesson spaces",
       "request": {
         "method": "PUT",

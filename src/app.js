@@ -115,6 +115,41 @@ app.get('/lessons', async (request, response) => {
   }
 });
 
+app.get('/enrolment/:lessonid', async (request, response) => {
+  const { lessonid } = request.params;
+
+  if (!/^[a-f\d]{24}$/i.test(lessonid)) {
+    return response.status(400).json({ error: 'Lesson ID must be a 24-character hexadecimal ObjectId.' });
+  }
+
+  try {
+    const database = request.app.locals.database;
+    const lessonObjectId = new ObjectId(lessonid);
+    const lesson = await database
+      .collection('lesson')
+      .findOne({ _id: lessonObjectId }, { projection: { _id: 1 } });
+
+    if (!lesson) {
+      return response.status(404).json({ error: 'Lesson not found.' });
+    }
+
+    const totals = await database
+      .collection('order')
+      .aggregate([
+        { $unwind: '$lessonIDs' },
+        { $match: { 'lessonIDs.lessonId': lessonObjectId } },
+        { $group: { _id: null, enrolment: { $sum: '$lessonIDs.spaces' } } }
+      ])
+      .toArray();
+    const enrolment = totals.length > 0 ? totals[0].enrolment : 0;
+
+    return response.json({ enrolment });
+  } catch (error) {
+    console.error('Failed to retrieve enrolment:', error);
+    return response.status(500).json({ error: 'Failed to retrieve enrolment.' });
+  }
+});
+
 app.put('/lessons/:id', async (request, response) => {
   const { id } = request.params;
   const updates = request.body;

@@ -100,6 +100,23 @@ The route also accepts other lesson fields such as `topic`, `location`, and
 `price`. A successful request returns the updated lesson; invalid input returns
 HTTP `400`, and an unknown lesson ID returns HTTP `404`.
 
+## Check lesson enrolment
+
+`GET /enrolment/:lessonid` returns the total number of spaces purchased for an
+existing lesson. It sums the matching `lessonIDs[].spaces` values in the
+existing `order` collection and returns `0` when no spaces have been purchased:
+
+```http
+GET /enrolment/0123456789abcdef01234567
+```
+
+```json
+{ "enrolment": 3 }
+```
+
+An invalid lesson ID returns HTTP `400`; a valid ID for a lesson that does not
+exist returns HTTP `404`.
+
 ## Lesson images
 
 Image files in `public/images` are served from `/images`. For example,
@@ -115,10 +132,11 @@ Import `postman/CST3144-After-School-API.postman_collection.json` into Postman.
 Run `GET all lessons` first; it saves the first lesson's ID to the collection
 variable used by the order and update requests. Run `GET all teachers` to save a
 teacher ID, then `GET lessons by teacher` to test the association. `GET search
-lessons` demonstrates backend search. The collection's `baseUrl` defaults to
-`http://localhost:3000`; change it to your deployed API URL when needed. The
-POST request creates an order, and the PUT request sets that lesson's spaces to
-`4`.
+lessons` demonstrates backend search. Run `GET lesson enrolment` to retrieve
+the total for the saved lesson ID; create an order first if you want to test a
+non-zero total. The collection's `baseUrl` defaults to `http://localhost:3000`;
+change it to your deployed API URL when needed. The POST request creates an
+order, and the PUT request sets that lesson's spaces to `4`.
 
 ## Request logging
 
