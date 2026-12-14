@@ -22,6 +22,23 @@ add `MONGODB_URI` as a service environment variable; you can also set
 The server connects to MongoDB before it starts listening. Check that it is
 running at `http://localhost:3000/health` when using the default port.
 
+## Search lessons
+
+`GET /lessons` returns all lessons when called without query parameters. Add
+`search` to search case-insensitively for a substring in `topic`, `location`,
+`price`, or `space`. Numeric values are searched as text:
+
+```http
+GET /lessons?search=a
+```
+
+The search is performed by MongoDB and returns the same lesson-array response
+as the unfiltered endpoint. The optional `teacherId` parameter accepts a
+24-character MongoDB ObjectId and returns lessons referenced by that teacher's
+`lessonIDs` array. Teacher filtering is available when teacher records have
+been added to the `teacher` collection. An invalid ID returns HTTP `400`, and
+an ID that does not identify a teacher returns HTTP `404`.
+
 ## Seed lesson data
 
 Run `npm run seed` to add ten starter lessons to the MongoDB `lesson`
@@ -81,10 +98,11 @@ uses `computer science.png`; there is not a chess image yet, so
 
 Import `postman/CST3144-After-School-API.postman_collection.json` into Postman.
 Run `GET all lessons` first; it saves the first lesson's ID to the collection
-variable used by the order and update requests. The collection's `baseUrl`
-defaults to `http://localhost:3000`; change it to your deployed API URL when
-needed. The POST request creates an order, and the PUT request sets that lesson's
-spaces to `4`.
+variable used by the order and update requests. `GET search lessons` demonstrates
+the backend search. The collection's `baseUrl` defaults to
+`http://localhost:3000`; change it to your deployed API URL when needed. The
+POST request creates an order, and the PUT request sets that lesson's spaces to
+`4`.
 
 ## Request logging
 

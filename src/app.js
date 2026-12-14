@@ -28,11 +28,70 @@ app.get('/health', (request, response) => {
 });
 
 app.get('/lessons', async (request, response) => {
+  const rawSearch = request.query.search;
+  const teacherId = request.query.teacherId;
+
+  if (rawSearch !== undefined && typeof rawSearch !== 'string') {
+    return response.status(400).json({ error: 'search must be a single string.' });
+  }
+
+  if (teacherId !== undefined
+    && (typeof teacherId !== 'string' || !/^[a-f\d]{24}$/i.test(teacherId))) {
+    return response.status(400).json({ error: 'teacherId must be a 24-character hexadecimal ObjectId.' });
+  }
+
+  const search = rawSearch?.trim();
+  const filters = [];
+
+  if (search) {
+    const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    filters.push({
+      $or: [
+        { topic: { $regex: escapedSearch, $options: 'i' } },
+        { location: { $regex: escapedSearch, $options: 'i' } },
+        {
+          $expr: {
+            $regexMatch: {
+              input: { $convert: { input: '$price', to: 'string', onError: '', onNull: '' } },
+              regex: escapedSearch,
+              options: 'i'
+            }
+          }
+        },
+        {
+          $expr: {
+            $regexMatch: {
+              input: { $convert: { input: '$space', to: 'string', onError: '', onNull: '' } },
+              regex: escapedSearch,
+              options: 'i'
+            }
+          }
+        }
+      ]
+    });
+  }
+
   try {
-    const lessons = await request.app.locals.database
-      .collection('lesson')
-      .find({})
-      .toArray();
+    const database = request.app.locals.database;
+
+    if (teacherId) {
+      const teacher = await database
+        .collection('teacher')
+        .findOne({ _id: new ObjectId(teacherId) }, { projection: { lessonIDs: 1 } });
+
+      if (!teacher) {
+        return response.status(404).json({ error: 'Teacher not found.' });
+      }
+
+      if (!Array.isArray(teacher.lessonIDs)) {
+        return response.status(500).json({ error: 'Teacher lesson references are invalid.' });
+      }
+
+      filters.push({ _id: { $in: teacher.lessonIDs } });
+    }
+
+    const filter = filters.length > 1 ? { $and: filters } : filters[0] || {};
+    const lessons = await database.collection('lesson').find(filter).toArray();
 
     response.json(lessons);
   } catch (error) {

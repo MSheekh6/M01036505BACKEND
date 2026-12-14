@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "b46d7819-e5e1-4daf-a4a6-12cb09223077",
     "name": "CST3144 After-School API",
-    "description": "Core coursework requests for lessons, orders, and lesson updates.",
+    "description": "Core coursework requests for lesson search, orders, and lesson updates.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -25,6 +25,37 @@
               "    pm.expect(lessons).to.be.an('array').that.is.not.empty;",
               "    pm.expect(lessons[0]._id).to.exist;",
               "    pm.collectionVariables.set('lessonId', lessons[0]._id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET search lessons",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Searches lesson topic, location, price, and available spaces in MongoDB.",
+        "url": "{{baseUrl}}/lessons?search=a"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns lessons matching the search term', function () {",
+              "    pm.response.to.have.status(200);",
+              "    var term = 'a';",
+              "    var lessons = pm.response.json();",
+              "    pm.expect(lessons).to.be.an('array');",
+              "    pm.expect(lessons).to.not.be.empty;",
+              "    pm.expect(lessons.every(function (lesson) {",
+              "        return [lesson.topic, lesson.location, lesson.price, lesson.space].some(function (value) {",
+              "            return String(value).toLowerCase().includes(term);",
+              "        });",
+              "    })).to.eql(true);",
               "});"
             ]
           }
