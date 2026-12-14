@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "b46d7819-e5e1-4daf-a4a6-12cb09223077",
     "name": "CST3144 After-School API",
-    "description": "Core coursework requests for lesson search, orders, and lesson updates.",
+    "description": "Coursework requests for lessons, teachers, orders, and lesson updates.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -56,6 +56,57 @@
               "            return String(value).toLowerCase().includes(term);",
               "        });",
               "    })).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET all teachers",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/teachers"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns teachers and saves a teacher ID', function () {",
+              "    pm.response.to.have.status(200);",
+              "    var teachers = pm.response.json();",
+              "    pm.expect(teachers).to.be.an('array').that.is.not.empty;",
+              "    pm.expect(teachers[0].firstName).to.be.a('string');",
+              "    pm.expect(teachers[0].lastName).to.be.a('string');",
+              "    pm.expect(teachers[0]._id).to.exist;",
+              "    pm.collectionVariables.set('teacherId', teachers[0]._id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET lessons by teacher",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Returns lessons linked to the teacher selected by GET all teachers.",
+        "url": "{{baseUrl}}/lessons?teacherId={{teacherId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns lessons for the selected teacher', function () {",
+              "    pm.response.to.have.status(200);",
+              "    var lessons = pm.response.json();",
+              "    pm.expect(lessons).to.be.an('array').that.is.not.empty;",
               "});"
             ]
           }
@@ -143,6 +194,10 @@
     {
       "key": "lessonId",
       "value": "run-GET-all-lessons-first"
+    },
+    {
+      "key": "teacherId",
+      "value": "run-GET-all-teachers-first"
     }
   ]
 }

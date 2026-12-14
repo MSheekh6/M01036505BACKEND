@@ -35,16 +35,31 @@ GET /lessons?search=a
 The search is performed by MongoDB and returns the same lesson-array response
 as the unfiltered endpoint. The optional `teacherId` parameter accepts a
 24-character MongoDB ObjectId and returns lessons referenced by that teacher's
-`lessonIDs` array. Teacher filtering is available when teacher records have
-been added to the `teacher` collection. An invalid ID returns HTTP `400`, and
-an ID that does not identify a teacher returns HTTP `404`.
+`lessonIDs` array. An invalid ID returns HTTP `400`, and an ID that does not
+identify a teacher returns HTTP `404`.
 
-## Seed lesson data
+## Teachers
+
+`GET /teachers` returns teachers sorted by last name, then first name. Each
+teacher has a MongoDB ObjectId, `firstName`, and `lastName`; lesson associations
+are stored as ObjectIds in `lessonIDs`. Use a teacher's `_id` to retrieve their
+lessons:
+
+```http
+GET /lessons?teacherId=0123456789abcdef01234567
+```
+
+The response is the same lesson array returned by `GET /lessons`. The endpoint
+can be combined with search, for example
+`GET /lessons?teacherId=0123456789abcdef01234567&search=math`.
+
+## Seed data
 
 Run `npm run seed` to add ten starter lessons to the MongoDB `lesson`
-collection. Each lesson starts with five spaces. The seed command only inserts
-the starter set when the collection is empty; if it already contains a lesson,
-the command leaves the collection unchanged.
+collection and three sample teachers to the `teacher` collection. Each lesson
+starts with five spaces. Each collection is seeded only when it is empty, so
+existing records are left unchanged. Teacher records reference the starter
+lessons by their MongoDB ObjectIds.
 
 ## Create an order
 
@@ -98,8 +113,9 @@ uses `computer science.png`; there is not a chess image yet, so
 
 Import `postman/CST3144-After-School-API.postman_collection.json` into Postman.
 Run `GET all lessons` first; it saves the first lesson's ID to the collection
-variable used by the order and update requests. `GET search lessons` demonstrates
-the backend search. The collection's `baseUrl` defaults to
+variable used by the order and update requests. Run `GET all teachers` to save a
+teacher ID, then `GET lessons by teacher` to test the association. `GET search
+lessons` demonstrates backend search. The collection's `baseUrl` defaults to
 `http://localhost:3000`; change it to your deployed API URL when needed. The
 POST request creates an order, and the PUT request sets that lesson's spaces to
 `4`.

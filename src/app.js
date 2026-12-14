@@ -27,6 +27,21 @@ app.get('/health', (request, response) => {
   response.json({ status: 'ok' });
 });
 
+app.get('/teachers', async (request, response) => {
+  try {
+    const teachers = await request.app.locals.database
+      .collection('teacher')
+      .find({}, { projection: { firstName: 1, lastName: 1 } })
+      .sort({ lastName: 1, firstName: 1 })
+      .toArray();
+
+    return response.json(teachers);
+  } catch (error) {
+    console.error('Failed to retrieve teachers:', error);
+    return response.status(500).json({ error: 'Failed to retrieve teachers.' });
+  }
+});
+
 app.get('/lessons', async (request, response) => {
   const rawSearch = request.query.search;
   const teacherId = request.query.teacherId;
